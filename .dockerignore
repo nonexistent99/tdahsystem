@@ -1,0 +1,10 @@
+.git
+**/node_modules
+**/.env
+**/*.db
+**/*.db-*
+**/__pycache__
+**/.pytest_cache
+prumo-app/.expo
+prumo-app/dist
+prumo-bot/tests

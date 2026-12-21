@@ -1,0 +1,13 @@
+services:
+  prumo:
+    build: .
+    env_file: ./prumo-bot/.env
+    restart: unless-stopped
+    volumes:
+      - prumo-dados:/dados
+    # Só a própria VPS enxerga a porta; o Caddy publica com HTTPS.
+    ports:
+      - "127.0.0.1:8000:8000"
+
+volumes:
+  prumo-dados:

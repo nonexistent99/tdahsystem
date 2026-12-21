@@ -1,0 +1,5 @@
+# Cole no Caddyfile da VPS (o mesmo que já publica o WAHA) e recarregue o Caddy.
+# Antes, crie no DNS um registro A de "prumo" apontando para o IP da VPS.
+prumo.vanguardsiste.tech {
+	reverse_proxy 127.0.0.1:8000
+}

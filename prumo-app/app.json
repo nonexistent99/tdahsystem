@@ -1,0 +1,58 @@
+{
+  "expo": {
+    "name": "Prumo",
+    "slug": "prumo",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.prumo.app",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "O Prumo usa o microfone para gravar o seu despejo do dia."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#06222e",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.prumo.app",
+      "permissions": [
+        "RECORD_AUDIO",
+        "POST_NOTIFICATIONS"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-font",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "O Prumo usa o microfone para gravar o seu despejo do dia."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#ff2e7e"
+        }
+      ]
+    ],
+    "scheme": "prumo",
+    "backgroundColor": "#06222e",
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}
