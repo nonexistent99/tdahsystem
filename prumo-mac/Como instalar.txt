@@ -1,0 +1,21 @@
+PRUMO PARA MAC (macOS 13 Ventura ou mais novo, incluindo o macOS 15 Sequoia)
+
+1. Arraste o Prumo.app para a pasta Aplicativos.
+
+2. Abra o Prumo. Na primeira vez o Mac avisa que não pode verificar o app
+   (ele ainda não tem a assinatura paga da Apple). Para liberar:
+   - Clique em "OK" no aviso.
+   - Abra Ajustes do Sistema > Privacidade e Segurança.
+   - Role até o fim e clique em "Abrir Mesmo Assim" ao lado do Prumo.
+   - Confirme com a sua senha ou o Touch ID.
+   Isso só é preciso uma vez.
+
+   Se o Mac disser que o app "está danificado", abra o Terminal e rode:
+       xattr -dr com.apple.quarantine /Applications/Prumo.app
+   Depois abra o Prumo de novo.
+
+3. Quando for gravar o primeiro áudio, o Mac pergunta se o Prumo pode usar
+   o microfone. Clique em "Permitir".
+
+O Prumo abre o servidor https://prumo.vanguardsiste.tech. Para usar outro
+endereço: menu Prumo > Endereço do servidor...

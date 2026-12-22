@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'">
+  <title>Endereço do servidor</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <main>
+    <label for="endereco">Endereço do servidor do Prumo</label>
+    <input id="endereco" type="url" spellcheck="false" autocomplete="off">
+    <div class="erro" id="erro" role="alert"></div>
+    <div class="linha">
+      <button id="padrao">Usar o padrão</button>
+      <button class="principal" id="salvar">Salvar</button>
+    </div>
+  </main>
+  <script src="servidor.js"></script>
+</body>
+</html>

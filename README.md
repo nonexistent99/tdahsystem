@@ -6,6 +6,7 @@ Assistente de foco e alta performance: a pessoa despeja a cabeça (áudio ou tex
 |---|---|
 | `prumo-bot/` | Servidor: bot do WhatsApp (WAHA ou Meta), IA, lembretes e a API do app |
 | `prumo-app/` | App para iPhone, Android e navegador (Expo), com o avatar do Prumo |
+| `prumo-mac/` | App de Mac (macOS 13 ou mais novo, incluindo o 15), para chip Apple e Intel |
 | `deploy/` | Script de instalação na VPS e exemplo de configuração do Caddy |
 
 Um só serviço entrega tudo no mesmo endereço: o webhook do WAHA, a API do app e a versão web do app.

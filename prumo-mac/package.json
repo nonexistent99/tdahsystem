@@ -1,0 +1,8 @@
+{
+  "name": "prumo-mac",
+  "productName": "Prumo",
+  "version": "1.0.0",
+  "description": "Prumo para Mac",
+  "main": "main.js",
+  "private": true
+}
