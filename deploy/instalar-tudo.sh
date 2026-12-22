@@ -7,6 +7,8 @@
 # Ele pergunta os tokens na tela (sem mostrar o que você digita), monta tudo, publica com HTTPS,
 # liga no WAHA e mostra o QR code para conectar o número do Prumo.
 set -euo pipefail
+# Se algo falhar, diz onde parou (em vez de fechar calado).
+trap 'printf "\n\033[1;31mO instalador parou na linha %s. Mande um print desta tela (sem token e senha).\033[0m\n" "$LINENO" >&2' ERR
 
 REPO=https://github.com/nonexistent99/tdahsystem
 PASTA=/opt/tdahsystem
@@ -40,7 +42,7 @@ linha_env() {
 curl_com() { # opção (header ou user), valor, url
   local esc=${2//\\/\\\\}
   esc=${esc//\"/\\\"}
-  curl -s -o /dev/null -w '%{http_code}' --max-time 20 -K - "$3" <<<"$1 = \"$esc\""
+  curl -s -o /dev/null -w '%{http_code}' --max-time 20 -K - "$3" <<<"$1 = \"$esc\"" || true
 }
 
 [ "$(id -u)" = 0 ] || erro "Rode como root (ou com sudo)."
@@ -84,7 +86,7 @@ DOMINIO=$(perguntar "Endereço" "$GRATIS")
 DOMINIO=${DOMINIO#https://}
 DOMINIO=${DOMINIO%%/*}
 if [[ "$DOMINIO" != *.sslip.io ]]; then
-  aponta=$(getent ahostsv4 "$DOMINIO" | awk 'NR==1 {print $1}')
+  aponta=$(getent ahostsv4 "$DOMINIO" | awk 'NR==1 {print $1}' || true)
   if [ "$aponta" != "$IP" ]; then
     aviso "O DNS de $DOMINIO aponta para '${aponta:-nada}', não para $IP."
     aviso "Crie um registro A apontando para $IP, ou use o endereço grátis."
@@ -114,7 +116,7 @@ else
     [ "$codigo" = 200 ] && { echo "WAHA: ok"; break; }
     aviso "O WAHA não aceitou (código $codigo). Confira o usuário e a senha."
   done
-  SEGREDO=$(tr -dc 'a-f0-9' </dev/urandom | head -c 64)
+  SEGREDO=$(od -An -tx1 -N32 /dev/urandom | tr -d ' \n')
   umask 077
   {
     echo "# Gerado pelo instalador em $(date '+%d/%m/%Y %H:%M')"
@@ -211,7 +213,7 @@ curl -fs --max-time 5 "https://$DOMINIO/saude" >/dev/null || erro "https://$DOMI
 # ---------------------------------------------------------------- 7. WhatsApp
 passo "7/7 Ligando no WhatsApp (WAHA)"
 docker exec prumo python -m prumo.waha_sessao "https://$DOMINIO/waha/webhook"
-estado() { docker exec prumo python -m prumo.waha_sessao --estado 2>/dev/null | tail -1; }
+estado() { docker exec prumo python -m prumo.waha_sessao --estado 2>/dev/null | tail -1 || true; }
 for _ in $(seq 1 15); do
   e=$(estado)
   [ "$e" = WORKING ] && break
@@ -225,7 +227,7 @@ else
   echo "WhatsApp > Configurações > Aparelhos conectados > Conectar um aparelho"
   for _ in $(seq 1 6); do
     [ "$(estado)" = WORKING ] && break
-    qr=$(docker exec prumo python -m prumo.waha_sessao --qr 2>/dev/null | tail -1)
+    qr=$(docker exec prumo python -m prumo.waha_sessao --qr 2>/dev/null | tail -1 || true)
     if [ -n "$qr" ]; then
       qrencode -t ANSIUTF8 "$qr"
       echo "(o código muda a cada 20 segundos; se não der tempo, espere o próximo)"
