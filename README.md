@@ -18,7 +18,7 @@ Precisa de Docker na VPS e de pelo menos **2 GB de RAM** (a transcrição de áu
 1. **DNS:** crie um registro A `prumo` apontando para o IP da VPS (fica `prumo.vanguardsiste.tech`).
 2. **Código na VPS:** `git clone` deste repositório (ou envie a pasta).
 3. **Configuração:** `cp prumo-bot/.env.example prumo-bot/.env` e preencha:
-   - `ANTHROPIC_API_KEY`
+   - IA: `IA_URL`, `IA_CHAVE` e `IA_MODELO` do serviço de gpt-oss (exemplos no próprio arquivo)
    - `WHATSAPP_PROVEDOR=waha`, `WAHA_URL`, `WAHA_USUARIO`, `WAHA_SENHA`, `WAHA_SESSAO=prumo`
    - `WAHA_WEBHOOK_SEGREDO`: um texto longo e aleatório (`openssl rand -hex 32` gera um).
 4. **Caddy:** adicione o bloco de `deploy/Caddyfile.exemplo` no Caddyfile que já publica o WAHA e recarregue o Caddy.

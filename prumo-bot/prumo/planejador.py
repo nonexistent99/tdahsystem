@@ -1,11 +1,13 @@
 """Transforma o despejo da pessoa num plano curto, usando o Claude."""
 from __future__ import annotations
 
+import json
 import logging
 from typing import Literal, Protocol
 
 import anthropic
-from pydantic import BaseModel, Field
+import httpx
+from pydantic import BaseModel, Field, ValidationError
 
 log = logging.getLogger(__name__)
 
@@ -123,3 +125,77 @@ class PlanejadorDeTeste:
             depois=[t.titulo for t in tarefas[6:]],
             fechamento="Bora, uma de cada vez.",
         )
+
+
+class PlanejadorGptOss:
+    """gpt-oss (ou outro modelo) por uma API no formato OpenAI: Groq, OpenRouter, Together, Ollama etc.
+
+    Pede a resposta em JSON no formato do Plano e confere o resultado; se vier fora do formato,
+    tenta uma segunda vez mostrando o erro para o modelo.
+    """
+
+    def __init__(self, url: str, chave: str, modelo: str = "openai/gpt-oss-120b",
+                 cliente: httpx.Client | None = None, tempo_limite: float = 90):
+        self.url = url.rstrip("/") + "/chat/completions"
+        self.modelo = modelo
+        self.cliente = cliente or httpx.Client(timeout=tempo_limite)
+        self.cabecalhos = {"Authorization": f"Bearer {chave}"} if chave else {}
+        self._schema_ok = True  # alguns serviços não aceitam json_schema; aí cai para json_object
+
+    def _sistema(self) -> str:
+        esquema = json.dumps(Plano.model_json_schema(), ensure_ascii=False)
+        return (SISTEMA + "\nResponda SOMENTE com um objeto JSON válido, sem texto antes ou depois, "
+                "seguindo exatamente este JSON Schema:\n" + esquema)
+
+    def _chamar(self, mensagens: list[dict]) -> str:
+        corpo = {"model": self.modelo, "messages": mensagens, "temperature": 0.4}
+        corpo["response_format"] = (
+            {"type": "json_schema", "json_schema": {"name": "plano", "schema": Plano.model_json_schema()}}
+            if self._schema_ok else {"type": "json_object"}
+        )
+        try:
+            r = self.cliente.post(self.url, json=corpo, headers=self.cabecalhos)
+            if r.status_code == 400 and self._schema_ok:
+                self._schema_ok = False
+                return self._chamar(mensagens)
+        except httpx.HTTPError as e:
+            raise PlanejadorErro("sem conexão com a IA") from e
+        if r.status_code == 429:
+            raise PlanejadorErro("limite de uso da IA")
+        if r.status_code in (401, 403):
+            raise PlanejadorErro("chave da IA inválida")
+        if r.status_code >= 400:
+            log.error("Erro da API de IA (%s): %s", r.status_code, r.text[:300])
+            raise PlanejadorErro(f"erro da API {r.status_code}")
+        try:
+            escolha = r.json()["choices"][0]
+        except (ValueError, KeyError, IndexError) as e:
+            raise PlanejadorErro("resposta estranha da IA") from e
+        if escolha.get("finish_reason") == "length":
+            raise PlanejadorErro("resposta incompleta da IA")
+        return escolha.get("message", {}).get("content") or ""
+
+    @staticmethod
+    def _extrair_json(texto: str) -> str:
+        inicio, fim = texto.find("{"), texto.rfind("}")
+        return texto[inicio:fim + 1] if inicio != -1 and fim > inicio else texto
+
+    def planejar(self, despejo: str, contexto: str) -> Plano:
+        mensagens = [
+            {"role": "system", "content": self._sistema()},
+            {"role": "user", "content": f"{contexto}\n\n<despejo>\n{despejo}\n</despejo>"},
+        ]
+        for tentativa in range(2):
+            texto = self._chamar(mensagens)
+            try:
+                plano = Plano.model_validate_json(self._extrair_json(texto))
+                plano.prioridades = plano.prioridades[:3]
+                return plano
+            except ValidationError as e:
+                log.warning("IA respondeu fora do formato (tentativa %d): %s", tentativa + 1, str(e)[:200])
+                mensagens += [
+                    {"role": "assistant", "content": texto},
+                    {"role": "user", "content": "Sua resposta não seguiu o formato. Erro: "
+                     f"{str(e)[:500]}\nResponda de novo só com o JSON correto."},
+                ]
+        raise PlanejadorErro("a IA não respondeu no formato do plano")

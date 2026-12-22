@@ -1,6 +1,6 @@
 """Converse com o bot no terminal, sem WhatsApp de verdade.
 
-    python -m prumo.simulador            # usa o Claude se ANTHROPIC_API_KEY estiver definida
+    python -m prumo.simulador            # usa a IA configurada no .env (IA_URL ou ANTHROPIC_API_KEY)
     python -m prumo.simulador --sem-ia   # usa o planejador simples de teste
 
 Comandos dentro do simulador:
@@ -22,7 +22,7 @@ from zoneinfo import ZoneInfo
 from .bot import Bot
 from .config import Config
 from .db import Banco
-from .planejador import PlanejadorClaude, PlanejadorDeTeste
+from .planejador import PlanejadorClaude, PlanejadorDeTeste, PlanejadorGptOss
 from .whatsapp import Entrada, WhatsAppFalso
 
 TELEFONE = "5511900000000"
@@ -35,14 +35,20 @@ def main():
     args = ap.parse_args()
 
     cfg = Config()
-    usar_ia = not args.sem_ia and bool(os.environ.get("ANTHROPIC_API_KEY"))
-    planejador = PlanejadorClaude(cfg.claude_model) if usar_ia else PlanejadorDeTeste()
+    if args.sem_ia:
+        planejador = PlanejadorDeTeste()
+    elif cfg.ia_provedor == "claude" and os.environ.get("ANTHROPIC_API_KEY"):
+        planejador = PlanejadorClaude(cfg.claude_model)
+    elif cfg.ia_provedor != "claude" and cfg.ia_url:
+        planejador = PlanejadorGptOss(cfg.ia_url, cfg.ia_chave, cfg.ia_modelo)
+    else:
+        planejador = PlanejadorDeTeste()
     relogio = {"agora": datetime.now(ZoneInfo(cfg.fuso))}
     wa = WhatsAppFalso(ecoar=True)
     transcritor = None
     bot = Bot(cfg, Banco(args.db), wa, planejador, relogio=lambda: relogio["agora"])
     ids = (f"sim-{i}" for i in itertools.count())
-    print(f"Simulador do {cfg.bot_nome} ({'Claude' if usar_ia else 'sem IA'}). Banco: {args.db}")
+    print(f"Simulador do {cfg.bot_nome} ({type(planejador).__name__.replace('Planejador', '')}). Banco: {args.db}")
     print("Digite uma mensagem. /sair para sair, /hora HH:MM para avançar o relógio.\n")
 
     while True:

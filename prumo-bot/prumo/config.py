@@ -23,6 +23,10 @@ class Config:
     template_lembrete: str = field(default_factory=lambda: _env("TEMPLATE_LEMBRETE", "lembrete_tarefa"))
     template_bom_dia: str = field(default_factory=lambda: _env("TEMPLATE_BOM_DIA", "bom_dia_despejo"))
     template_idioma: str = field(default_factory=lambda: _env("TEMPLATE_IDIOMA", "pt_BR"))
+    ia_provedor: str = field(default_factory=lambda: _env("IA_PROVEDOR", "gptoss"))  # gptoss | claude
+    ia_url: str = field(default_factory=lambda: _env("IA_URL"))
+    ia_chave: str = field(default_factory=lambda: _env("IA_CHAVE"))
+    ia_modelo: str = field(default_factory=lambda: _env("IA_MODELO", "openai/gpt-oss-120b"))
     claude_model: str = field(default_factory=lambda: _env("CLAUDE_MODEL", "claude-opus-5-5"))
     whisper_model: str = field(default_factory=lambda: _env("WHISPER_MODEL", "small"))
     bot_nome: str = field(default_factory=lambda: _env("BOT_NOME", "Prumo"))

@@ -59,11 +59,18 @@ Testes automáticos: `python -m pytest -q`.
 
 ## Colocar no ar
 
-### 1. Chave da IA (Claude)
+### 1. IA (gpt-oss)
 
-Crie uma conta em console.anthropic.com e gere uma chave em **API Keys**. Ela vai em `ANTHROPIC_API_KEY`.
+O plano é montado pelo **gpt-oss**, por qualquer serviço que fale no formato da API da OpenAI. No `.env`:
 
-O modelo padrão é o `claude-opus-5-5`. Pela nossa estimativa, cada despejo custa alguns centavos de dólar. Confira o valor real no painel da Anthropic na primeira semana: com uma assinatura de R$ 14,90 e um despejo por dia, isso pesa na margem. Dá para trocar o modelo em `CLAUDE_MODEL` (por exemplo, `claude-sonnet-5-5` ou `claude-haiku-5-5`, que são mais baratos), mas teste antes se o plano continua bom.
+- `IA_PROVEDOR=gptoss`
+- `IA_URL`: o endereço da API do serviço (por exemplo `https://api.groq.com/openai/v1` ou `https://openrouter.ai/api/v1`)
+- `IA_CHAVE`: o token do serviço
+- `IA_MODELO`: o nome do modelo nesse serviço (`openai/gpt-oss-120b` no Groq e no OpenRouter; `gpt-oss:20b` no Ollama)
+
+O bot pede a resposta em JSON, confere o formato e, se vier errado, pede de novo uma vez. Se o serviço não aceitar o formato com esquema, ele usa o JSON simples sozinho.
+
+Para voltar ao Claude: `IA_PROVEDOR=claude` e `ANTHROPIC_API_KEY`.
 
 ### 2. WhatsApp pelo WAHA (o caminho escolhido)
 

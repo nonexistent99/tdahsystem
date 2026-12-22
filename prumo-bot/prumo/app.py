@@ -143,7 +143,7 @@ def servir_app_web(app: FastAPI, pasta: str) -> None:
 
 def _app_de_producao() -> FastAPI:
     from .db import Banco
-    from .planejador import PlanejadorClaude
+    from .planejador import PlanejadorClaude, PlanejadorGptOss
     from .transcricao import Transcritor
     from .whatsapp import PushExpo, WhatsAppCloud, WhatsAppWaha
 
@@ -157,10 +157,16 @@ def _app_de_producao() -> FastAPI:
         obrigatorias = [("WHATSAPP_TOKEN", cfg.wa_token), ("WHATSAPP_PHONE_NUMBER_ID", cfg.wa_phone_id),
                         ("WHATSAPP_VERIFY_TOKEN", cfg.wa_verify_token), ("WHATSAPP_APP_SECRET", cfg.wa_app_secret)]
         wa = WhatsAppCloud(cfg.wa_token, cfg.wa_phone_id, cfg.graph_version, cfg.template_idioma)
+    if cfg.ia_provedor == "claude":
+        obrigatorias.append(("ANTHROPIC_API_KEY", os.environ.get("ANTHROPIC_API_KEY", "")))
+        planejador = PlanejadorClaude(cfg.claude_model)
+    else:
+        obrigatorias.append(("IA_URL", cfg.ia_url))  # IA_CHAVE pode ficar vazia num Ollama local
+        planejador = PlanejadorGptOss(cfg.ia_url, cfg.ia_chave, cfg.ia_modelo)
     faltando = [n for n, v in obrigatorias if not v]
     if faltando:
         raise SystemExit(f"Faltam variáveis de ambiente: {', '.join(faltando)} (veja .env.example)")
-    bot = Bot(cfg, Banco(cfg.db_path), wa, PlanejadorClaude(cfg.claude_model), Transcritor(cfg.whisper_model),
+    bot = Bot(cfg, Banco(cfg.db_path), wa, planejador, Transcritor(cfg.whisper_model),
               push=PushExpo())
     return criar_app(bot, cfg)
 
