@@ -13,20 +13,22 @@ Um só serviço entrega tudo no mesmo endereço: o webhook do WAHA, a API do app
 
 ## Subir na VPS (Hostinger)
 
-Precisa de Docker na VPS e de pelo menos **2 GB de RAM** (a transcrição de áudio roda no próprio servidor).
+Abra o terminal da VPS (no hPanel: **VPS > Gerenciar > Terminal do navegador**, funciona até pelo celular), entre como `root` e cole:
 
-1. **DNS:** crie um registro A `prumo` apontando para o IP da VPS (fica `prumo.vanguardsiste.tech`).
-2. **Código na VPS:** `git clone` deste repositório (ou envie a pasta).
-3. **Configuração:** `cp prumo-bot/.env.example prumo-bot/.env` e preencha:
-   - IA: `IA_URL`, `IA_CHAVE` e `IA_MODELO` do serviço de gpt-oss (exemplos no próprio arquivo)
-   - `WHATSAPP_PROVEDOR=waha`, `WAHA_URL`, `WAHA_USUARIO`, `WAHA_SENHA`, `WAHA_SESSAO=prumo`
-   - `WAHA_WEBHOOK_SEGREDO`: um texto longo e aleatório (`openssl rand -hex 32` gera um).
-4. **Caddy:** adicione o bloco de `deploy/Caddyfile.exemplo` no Caddyfile que já publica o WAHA e recarregue o Caddy.
-5. **Subir:** `bash deploy/instalar.sh prumo.vanguardsiste.tech`. O script monta tudo, espera o servidor responder e cria a sessão `prumo` no WAHA com o webhook (as outras sessões não são tocadas).
-6. **QR code:** no painel do WAHA, abra a sessão `prumo` e leia o QR com o celular do número do Prumo.
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/nonexistent99/tdahsystem/main/deploy/instalar-tudo.sh)
+```
 
-Pronto: `https://prumo.vanguardsiste.tech` abre o app no navegador, e o número do Prumo responde no WhatsApp.
+O instalador:
 
-Para atualizar depois: `git pull && docker compose up -d --build`. O banco fica no volume `prumo-dados` e não se perde.
+1. Instala o que faltar (Docker, git).
+2. Baixa o Prumo em `/opt/tdahsystem`.
+3. Pergunta o endereço. Apertando Enter, usa um grátis do tipo `prumo.IP-DA-VPS.sslip.io`, que não precisa de DNS. Para usar um domínio seu, crie antes um registro A apontando para o IP da VPS.
+4. Pergunta o token do Groq e a senha do WAHA, sem mostrar na tela, e testa os dois na hora.
+5. Monta e sobe o Prumo (na primeira vez leva uns 10 minutos).
+6. Publica com HTTPS: usa o Caddy que já existir na VPS (direto ou no Docker) ou sobe um só para o Prumo.
+7. Cria a sessão `prumo` no WAHA e mostra o QR code no terminal para conectar o número.
 
-Se o Caddy da VPS roda dentro do Docker (e não direto na máquina), troque `127.0.0.1:8000` no Caddyfile pelo nome do serviço e coloque os dois na mesma rede do Docker.
+Para atualizar depois, rode o mesmo comando. O banco fica no volume `prumo-dados` e não se perde.
+
+Se as portas 80 e 443 estiverem fechadas no firewall da Hostinger (hPanel > VPS > Firewall), abra as duas.

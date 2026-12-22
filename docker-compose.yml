@@ -1,6 +1,7 @@
 services:
   prumo:
     build: .
+    container_name: prumo
     env_file: ./prumo-bot/.env
     restart: unless-stopped
     volumes:
@@ -9,5 +10,20 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
 
+  # Caddy próprio, só quando a VPS ainda não tem um (o instalador liga sozinho).
+  caddy:
+    image: caddy:2
+    profiles: ["caddy"]
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile.gerado:/etc/caddy/Caddyfile:ro
+      - caddy-dados:/data
+    depends_on:
+      - prumo
+
 volumes:
   prumo-dados:
+  caddy-dados:
