@@ -74,6 +74,12 @@ else
 fi
 cd "$PASTA"
 echo "Versão: $(git log -1 --format='%h %s')"
+# O link do GitHub às vezes entrega uma cópia antiga deste script por alguns minutos.
+# Depois de baixar o projeto, roda sempre a cópia nova que veio com ele.
+if [ -z "${PRUMO_REEXEC:-}" ] && ! cmp -s "$0" deploy/instalar-tudo.sh 2>/dev/null; then
+  echo "Usando a versão mais nova do instalador."
+  PRUMO_REEXEC=1 exec bash deploy/instalar-tudo.sh "$@"
+fi
 
 # ---------------------------------------------------------------- 3. endereço
 passo "3/7 Endereço do Prumo"
