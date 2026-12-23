@@ -1,5 +1,7 @@
 services:
   prumo:
+    # Imagem pronta, montada pelo GitHub. Para montar na própria máquina: docker compose build
+    image: ghcr.io/nonexistent99/tdahsystem:latest
     build: .
     container_name: prumo
     env_file: ./prumo-bot/.env

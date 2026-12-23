@@ -142,8 +142,15 @@ else
 fi
 
 # ---------------------------------------------------------------- 5. montar
-passo "5/7 Montando o Prumo (na primeira vez leva uns 10 minutos)"
-docker compose up -d --build prumo
+passo "5/7 Baixando o Prumo pronto"
+# A imagem é montada pelo GitHub; montar dentro de uma VPS pequena pode travar a máquina.
+if ! docker compose pull prumo; then
+  aviso "Não consegui baixar a imagem pronta (ghcr.io/nonexistent99/tdahsystem)."
+  aviso "Confira no GitHub se ela já foi montada (aba Actions) e se o pacote está público."
+  sim "Montar aqui mesmo na VPS? (demora e pesa na máquina)" || exit 1
+  docker compose build prumo
+fi
+docker compose up -d prumo
 echo -n "Esperando o servidor"
 for _ in $(seq 1 90); do
   if curl -fs --max-time 3 http://127.0.0.1:8000/saude >/dev/null; then echo " ok"; break; fi
