@@ -198,7 +198,17 @@ elif [ -n "$caddy_docker" ]; then
       erro "O Caddyfile ficou inválido; voltei como estava."
     fi
   fi
-  docker exec "$caddy_docker" caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+  # Alguns Caddy rodam com a API de administração desligada; aí o reload não funciona
+  # e é preciso reiniciar o container (os outros sites ficam fora por uns segundos).
+  if ! docker exec "$caddy_docker" caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1; then
+    echo "Esse Caddy não aceita recarregar. Reiniciando o $caddy_docker (uns segundos)."
+    docker restart "$caddy_docker" >/dev/null
+    sleep 5
+    [ "$(docker inspect -f '{{.State.Running}}' "$caddy_docker")" = true ] || {
+      cat "$ARQ.antes-do-prumo" >"$ARQ"; docker restart "$caddy_docker" >/dev/null
+      erro "O $caddy_docker não voltou com o Prumo; voltei o Caddyfile como estava."
+    }
+  fi
 elif ! porta_ocupada 80 && ! porta_ocupada 443; then
   echo "A VPS não tem Caddy. Subindo um só para o Prumo."
   bloco prumo:8000 >deploy/Caddyfile.gerado
